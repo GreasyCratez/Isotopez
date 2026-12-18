@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "isotopez",
+  "kind": "effect",
+  "style": "distortion",
+  "family": "Drive",
+  "tags": [
+    "bitcrusher",
+    "wavetable",
+    "fuzz",
+    "lo-fi",
+    "12-bit",
+    "digital",
+    "circuit-bent"
+  ],
+  "clap": [
+    "audio-effect",
+    "distortion",
+    "stereo"
+  ],
+  "vst3": "Fx|Distortion"
+}

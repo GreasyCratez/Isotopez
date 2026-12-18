@@ -1,0 +1,29 @@
+{
+  "name": "Isotopez",
+  "manufacturer": "GreasyCratez",
+  "version": "0.1.0",
+  "sdk-version": "1.2",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "Istp",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "shortName": "ISOTOPEZ",
+  "knobs": [
+    { "parameter": 1, "label": "Gain" },
+    { "parameter": 8, "label": "Table" },
+    { "parameter": 3, "label": "Mix" }
+  ],
+  "shiftKnobs": [
+    { "parameter": 5, "label": "Smpls" },
+    { "parameter": 6, "label": "Bits" },
+    { "parameter": 7, "label": "Bank" }
+  ],
+  "file32": "VST/isotopez-arm32.so",
+  "file64": "VST/isotopez-arm64.so",
+  "description": "A waveshaping bit crusher: an analog-style gain circuit and tone tilt feeding a 12-bit processor with sample-rate reduction, bit depth down to one bit, a noise gate, a bit mask and 512 wavetables in 32 banks that bend the waveform itself, from warm drive and octave-up harmonics to wrap-around overflow and chaos. Table morphing, a dry or analog blend, a resonant anti-alias filter, two built-in CV modulators (LFOs or your playing's envelope, routed to any knob), 25 programs and a BENT page of circuit bends.",
+  "author": "GreasyCratez",
+  "url": "",
+  "license": "MIT"
+}

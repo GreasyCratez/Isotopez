@@ -1,0 +1,9 @@
+{
+  "kit": "mpc-red",
+  "pages": [
+    { "name": "GEIGER", "controls": [
+      { "param": "Gain", "widget": "knob" }, { "param": "Tone", "widget": "knob" },
+      { "param": "Mix", "widget": "knob" }, { "param": "Filter", "widget": "knob" } ] }
+  ],
+  "style": { "background": "ff1a1a14", "accent": "ffe8d21c", "text": "ffffffff", "muted": "ff6a6a6c" }
+}
