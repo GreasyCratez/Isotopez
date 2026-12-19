@@ -1,5 +1,7 @@
 # Isotopez
 
+![Isotopez](docs/screenshots/isotopez.png)
+
 A **waveshaping bit crusher** for Akai MPC standalones, by GreasyCratez. A drive stage and a tilt tone feed a 12-bit
 processor: sample rate reduction, bit depth (down to a single bit, or a noise gate past the 12-bit end), and 512
 waveshaping tables in 32 banks of 16 that the signal is pushed through. After it, an anti-alias low-pass filter, a
