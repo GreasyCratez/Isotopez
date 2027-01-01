@@ -115,6 +115,7 @@ The plugins are free. [Leave a tip](https://ko-fi.com/greazy).
 
 ## Changes
 
+* **0.1.1** (2026-12-31): skin only: the pedal and its control deck lie on a butcher-block desk.
 * **0.1.0** (2026-12-18): first public release.
 
 ## Licence

@@ -18,6 +18,9 @@ The CONTROL DECK on the right holds the Q-Link columns (vertical, the house rule
   CV (F2)      CV 1 Source / Rate / Depth / Dest, CV 2 the same, MORE Pre WT / Activate / Bank Down / Bank Up
                (the CV page is ours: it stands in for the two CV/EXP jacks)
   BENT (F3)    tools/bent_board.py + tools/bent_spec.py (the family's shared board)
+0.1.1: GEIGER and CV lie on the butcher-block desk (tools/chassis/desk.png, tools/desk_wood.py) with wood showing
+round the deck; the pedal is at 95 %. BENT is untouched.
+
 No maker name, logo, product name or copied artwork anywhere.
 
 Usage:  make_skin.py <build/params.json> <out skins dir> [--preview <dir>]
@@ -196,7 +199,18 @@ with open(os.path.join(CHASSIS, "anchors.json"), encoding="utf-8") as _f:
     ANCH = json.load(_f)
 
 # the deck
-PX, PY, PW, PH = 616, 8, 656, 612
+MARGIN = 26                    # wood showing round the deck
+GAP = 22                       # wood between the pedal and the deck
+
+
+def _pedal_right():
+    """The pedal's right-most solid pixel on the screen, read off the plate."""
+    a = np.asarray(Image.open(os.path.join(CHASSIS, "pedal.png")).convert("RGBA"))[..., 3]
+    return int(np.where((a > 200).any(axis=0))[0].max())
+
+
+PX, PY = _pedal_right() + GAP, MARGIN
+PW, PH = W - MARGIN - PX, HT - 2 * MARGIN
 DX0, DX1 = PX + 14, PX + PW - 14
 QPAD = 6
 VAL_H = 28
@@ -317,7 +331,7 @@ def key_plate(cw, ch, word):
     d.ellipse([cx - r * 0.5, cy - r * 0.8, cx - r * 0.05, cy - r * 0.35], fill=(255, 255, 255, 150))
     im = downsample(big, cw, ch)
     p = Print(cw, ch)
-    p.text((ch * 1.05 + (cw - ch * 1.05) / 2, ch / 2 + 0.5), word, 20 if len(word) < 4 else 16, (22, 22, 20), track=2.0, path=FONT_ARCHIVO)
+    p.text((ch * 1.05 + (cw - ch * 1.05) / 2, ch / 2 + 0.5), word, 20 if len(word) < 4 else 14, (22, 22, 20), track=2.0 if len(word) < 4 else 0.4, path=FONT_ARCHIVO)
     im.alpha_composite(p.flat())
     return im
 
@@ -642,7 +656,7 @@ def geometry(key):
     cw, pitch = 140, 154
     n = len(cols)
     x0 = DX0 + (DX1 - DX0 - (pitch * (n - 1) + cw)) // 2
-    return cw, [x0 + i * pitch for i in range(n)], (60, 190, 320, 450), 122, 58, 74, 88
+    return cw, [x0 + i * pitch for i in range(n)], tuple(MARGIN + 46 + 122 * i for i in range(4)), 117, 58, 74, 88
 
 
 def deck_widgets(key):
@@ -707,16 +721,31 @@ def face_widgets():
 # ------------------------------------------------------------------------------------------------------------------
 # The pages
 # ------------------------------------------------------------------------------------------------------------------
+def desk():
+    """Behind everything: the butcher-block desk, lit like the pedal (render_pedal.py --desk)."""
+    im = Image.open(os.path.join(CHASSIS, "desk.png")).convert("RGBA")
+    if im.size != (W, HT):
+        raise ValueError("tools/chassis/desk.png must be %dx%d" % (W, HT))
+    return im
+
+
+def lay_panel(im, pan, x, y):
+    """Lay the deck on the desk: a tight contact shadow and a wider soft one, thrown right and down like the pedal's."""
+    a = pan.getchannel("A")
+    for dx, dy, blur, alpha in ((2, 3, 2.5, 150), (7, 10, 13, 115)):
+        sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        sh.paste((18, 10, 4, alpha), (x + dx, y + dy), a)
+        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(blur)))
+    im.alpha_composite(pan, (x, y))
+
+
 def draw_page(key):
     plate = Image.open(os.path.join(CHASSIS, "pedal.png")).convert("RGBA")
     if plate.size != (W, HT):
         raise ValueError("tools/chassis/pedal.png must be %dx%d" % (W, HT))
-    im = plate.copy()
-    panel = deck_panel(PW, PH)
-    sh = Image.new("RGBA", (W, HT), (0, 0, 0, 0))
-    sh.paste((0, 0, 0, 190), (PX - 5, PY + 7), panel.getchannel("A"))
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)))
-    im.alpha_composite(panel, (PX, PY))
+    im = desk()
+    im.alpha_composite(plate)                    # before the deck: its shadow must not dim the deck's labels
+    lay_panel(im, deck_panel(PW, PH), PX, PY)
     sc = screw(14)
     for sx, sy in ((PX + 20, PY + 20), (PX + PW - 20, PY + 20), (PX + 20, PY + PH - 20), (PX + PW - 20, PY + PH - 20)):
         im.alpha_composite(sc, (sx - 7, sy - 7))
@@ -730,10 +759,10 @@ def draw_page(key):
         p.text((wd["x"] + wd["cw"] / 2, wd["y"] + wd["name_y"]), nm, 16 if len(nm) < 10 else 14, INK, track=1.4, path=FONT_ARCHIVO)
     cw, xs, rows, ch, ks, name_y, val_y = geometry(key)
     for c, (title, col, _) in enumerate(PAGE_COLS[key]):
-        p.text((xs[c] + cw / 2, 38), title, 17, col, track=2.2, path=FONT_SEMI)
+        p.text((xs[c] + cw / 2, PY + 28), title, 17, col, track=2.2, path=FONT_SEMI)
     if key == "CV":
         x = xs[0]
-        p.text((x, 586), "ADDED BY GREASYCRATEZ: two built-in CV sources stand in for the CV / EXP jacks", 15, GOLD_HI,
+        p.text((x, PY + PH - 27), "ADDED BY GREASYCRATEZ: two built-in CV sources stand in for the CV / EXP jacks", 15, GOLD_HI,
                track=0.5, anchor="lm", path=FONT_MED)
     im.alpha_composite(p.flat())
     return im
@@ -875,13 +904,13 @@ def column_rects(deck):
 def build_tui():
     cell_defs = {}
     bgc = "ff141413"
-    tabs = []
+    tabs = []          # the deck pages fall back to the desk's brown, not bgc, while the image loads
     fw = face_widgets()
     for name, fk, sub, key in PAGES:
         deck = deck_widgets(key)
         ch = children_for(fw + deck, cell_defs)
         tabs.append(obj(("version", 1), ("tabName", name), ("fnKeyIndex", fk), ("fnKeySubIndex", sub),
-                        ("componentDefinition", component_definition([], ch, bgc, bg_image="bg_%s.png" % key.lower())),
+                        ("componentDefinition", component_definition([], ch, "ff5e4330", bg_image="bg_%s.png" % key.lower())),
                         ("qlinkBoundsData", column_rects(deck))))
     defs = list(cell_defs.items())
     defs.append(("knob overlay", overlay_component("KnobOverlay", knob_overlay_data(False), bgc)))
